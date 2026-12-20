@@ -1,10 +1,36 @@
 # UeoRead for macOS
 
-UeoRead 是基于 [NeoRead](https://github.com/cynicalight/NeoRead) 独立开发的 macOS 原生阅读器。窗口、书库、标签页、笔记、模型设置和助手界面由 SwiftUI 与 AppKit 实现。PDF 和 EPUB 内容通过系统 WebKit 与独立的文档渲染服务配合显示。感谢 NeoRead 项目提供的阅读引擎、服务接口与产品基础。
+UeoRead 是基于 [NeoRead](https://github.com/cynicalight/NeoRead) 独立开发的 macOS 原生阅读器。**UeoRead PDF** 是可直接安装的本地阅读版，仅使用 SwiftUI、AppKit 和系统 PDFKit。完整客户端的 Swift 源码也在此仓库，完整客户端所需的独立服务与渲染资源不随安装包分发。
 
-**v1.0.0 公开了原生客户端源码、测试、本地构建脚本和离线模型选择预览。** 仓库右侧的 **Releases** 可下载 Apple Silicon 预览和源码。完整阅读需要另行提供兼容的运行组件。公开包不含 NeoRead 源码、服务端程序、文档渲染资源或完整阅读器安装包。
+## 下载独立阅读版 · v1.0.1
 
-## 原生版有哪些改进
+[下载 DMG 安装包](../../releases/download/v1.0.1/UeoRead-PDF-1.0.1-macOS-universal.dmg) · [下载 ZIP](../../releases/download/v1.0.1/UeoRead-PDF-1.0.1-macOS-universal.zip) · [查看发布说明与校验文件](../../releases/tag/v1.0.1)
+
+适用于 macOS 14 及以上版本。Apple Silicon 和 Intel Mac 使用同一份安装包。打开 DMG 后，将 **UeoRead PDF** 拖入「应用程序」，或解压 ZIP。应用使用本机签名，未经 Apple 公证，macOS 可能阻止首次打开。也可在安装 Xcode 后使用下文的命令自行构建。
+
+| 想做什么 | 在 UeoRead PDF 中操作 |
+| --- | --- |
+| 打开文档 | 按 ⌘O、拖入 PDF，或在访达中选择「打开方式 → UeoRead PDF」。 |
+| 查找正文 | 按 ⌘F 输入文字，按 ⌘G 或 ⇧⌘G 切换匹配项。最多显示前 2,000 处。纯图片扫描件需要先添加文字层。 |
+| 跳转 | 从目录或缩略图定位页面，也可以在底部输入页码后回车。 |
+| 标记和续读 | 按 ⌘D 添加或取消当前页的书签。按 ⇧⌘L 返回书架，重新打开同一路径的文件从上次页码继续。 |
+| 调整视图 | 使用底部缩放按钮或按 ⌘0 适合窗口。 |
+
+阅读版不改写原文件，不需要账号或网络服务。最近 50 份文件的路径、页码和书签保存在本机，移除记录或清空书架会一并清除相关进度和书签。移动或重命名文件后，进度不会自动迁移。它可以和完整客户端共存，两个应用不共享书库。
+
+## 从源码运行阅读版
+
+```sh
+swift run UeoReadPDF
+swift test --filter PDFTests
+./scripts/package-pdf.sh
+```
+
+打包脚本只编译 `Sources/UeoReadPDF`，在 `out/` 生成通用 DMG、ZIP 和 SHA-256 校验文件。不需要下载上游运行组件。
+
+## 完整客户端与原生代码
+
+完整客户端使用 SwiftUI 和 AppKit 管理书库、标签页、笔记、模型设置与助手，通过系统 WebKit 和独立服务显示 PDF 与 EPUB。感谢 NeoRead 项目提供的阅读引擎、服务接口与产品基础。下表介绍完整客户端的优化。EPUB、AI、同步和浏览器收录依赖完整客户端。
 
 | 场景 | 性能与功能优化 |
 | --- | --- |
@@ -13,7 +39,7 @@ UeoRead 是基于 [NeoRead](https://github.com/cynicalight/NeoRead) 独立开发
 | 论文问答 | 流式回答在后台排版，支持公式、代码和原文引用。向上查看历史消息时，新回答不会强制拉回底部。 |
 | 模型选择 | 对话、翻译和 API 图片识别可以分别选模型，支持名称、ID、别名搜索、手动输入和自动推荐。查看文本与识图检测结果后再决定使用哪个模型。 |
 
-## 先试用模型选择器
+### 离线体验模型选择器
 
 在 macOS 14 或更高版本上，使用带 Swift 5.10 或更高版本的 Xcode。下载源码并在仓库目录运行以下命令。
 
@@ -29,11 +55,11 @@ swift run UeoRead --preview-models
 
 [在 Chrome 网上应用店获取 UeoRead Connector](https://chromewebstore.google.com/detail/acakmaiiopmmdbmoojnipcpnapdfkiii) · [扩展隐私政策](https://ueoread-connector-privacy.reassuringpetunia8.chatgpt.site/)
 
-扩展 ID 为 `acakmaiiopmmdbmoojnipcpnapdfkiii`。商店审核通过并发布后，以上链接可用于安装和更新。需要 Chrome 120 或更高版本，以及同一台电脑上正在运行的 UeoRead 完整桌面版 0.14.20 或更高版本。离线预览无法接收论文。
+扩展 ID 为 `acakmaiiopmmdbmoojnipcpnapdfkiii`。商店审核通过并发布后，以上链接可用于安装和更新。需要 Chrome 120 或更高版本，以及同一台电脑上正在运行的 UeoRead 完整桌面版 0.14.20 或更高版本。独立 PDF 阅读版和离线模型预览均无法接收论文。
 
 在论文网页或在线 PDF 中点击工具栏图标，确认显示「已连接」，勾选论文并选择分类与标签。首次收录时按提示授权访问网站。批量收录后可以只重试失败的条目。使用原 NeoRead Connector 的用户需要单独安装新版。
 
-## 构建和验证
+## 完整客户端的构建和验证
 
 ```sh
 swift test
