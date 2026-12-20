@@ -5,18 +5,25 @@ import UniformTypeIdentifiers
 @main
 struct UeoReadPDF: App {
     @StateObject private var reader = PDFReader()
+    @StateObject private var shelf = ConnectorShelf()
 
     var body: some Scene {
         Window("UeoRead PDF", id: "reader") {
-            ReaderWindow(reader: reader)
+            ReaderWindow(reader: reader, shelf: shelf)
                 .frame(minWidth: 770, minHeight: 480)
                 .onOpenURL { reader.open($0) }
-                .onDisappear { reader.close() }
+                .onAppear { shelf.start() }
+                .onDisappear { reader.close(); shelf.stop() }
+                .sheet(isPresented: $shelf.showing) {
+                    ConnectorShelfView(shelf: shelf, reader: reader)
+                }
         }
         .defaultSize(width: 1150, height: 780)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("打开 PDF…", action: reader.chooseFile).keyboardShortcut("o")
+                Button("浏览器收录…") { shelf.showing = true }
+                    .keyboardShortcut("i", modifiers: [.command, .shift])
                 Menu("最近阅读") {
                     ForEach(reader.history.records) { record in
                         Button(record.title) { reader.open(record.url) }.help(record.url.path)
@@ -48,6 +55,7 @@ struct UeoReadPDF: App {
 
 struct ReaderWindow: View {
     @ObservedObject var reader: PDFReader
+    @ObservedObject var shelf: ConnectorShelf
     @State private var visibility: NavigationSplitViewVisibility = .all
     @State private var dropping = false
     @State private var confirmClear = false
@@ -87,6 +95,9 @@ struct ReaderWindow: View {
                         Button(action: reader.showSearch) { Label("查找", systemImage: "magnifyingglass") }
                             .help("查找  ⌘F")
                     }
+                    Button { shelf.showing = true } label: {
+                        Label("浏览器收录", systemImage: shelf.papers.isEmpty ? "tray" : "tray.full")
+                    }.help("浏览器收录 · " + shelf.summary + "  ⇧⌘I")
                     Button(action: reader.chooseFile) { Label("打开 PDF", systemImage: "folder") }
                         .help("打开 PDF  ⌘O")
                 }
@@ -128,6 +139,10 @@ struct ReaderWindow: View {
                 Text("将 PDF 拖到窗口，或从本机打开文件。").foregroundStyle(.secondary)
             }
             Button("打开 PDF…", action: reader.chooseFile).controlSize(.large).buttonStyle(.borderedProminent)
+            Button { shelf.showing = true } label: {
+                Label("浏览器收录 · " + (shelf.papers.isEmpty ? shelf.summary : "\(shelf.papers.count) 份 · " + shelf.summary),
+                      systemImage: "tray.and.arrow.down")
+            }.buttonStyle(.link)
             if let last = reader.history.records.first {
                 Button { reader.open(last.url) } label: {
                     HStack(spacing: 10) {
