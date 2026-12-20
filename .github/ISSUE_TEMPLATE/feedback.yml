@@ -1,0 +1,35 @@
+name: 问题反馈与功能建议
+description: 请用文字描述现象或使用需求，无需提交代码。
+body:
+  - type: markdown
+    attributes:
+      value: "Issue 公开可见。请先移除个人信息、服务地址、令牌和私人文档。"
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 反馈类型
+      options:
+        - 使用问题
+        - 功能建议
+        - 构建或文档问题
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 使用环境
+      description: 请填写 macOS、UeoRead 或 Connector 的版本和芯片架构。
+  - type: textarea
+    id: details
+    attributes:
+      label: 具体情况和期望结果
+      description: 请简述使用场景、操作步骤、实际表现和你期待的结果。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私检查
+      options:
+        - label: 我已移除敏感信息，未附带私人文件或代码补丁。
+          required: true
